@@ -1,6 +1,7 @@
 #from src.blog.routers import router as blog_router
 from src.config import settings
 from src.users.routers import router as users_router
+from src.comments.routers import router as comments_router
 from src.events.models import Event
 from src.comments.models import Comment
 from src.reservations.models import Reservation
@@ -12,6 +13,7 @@ app = FastAPI(
 )
 
 app.include_router(users_router)
+app.include_router(comments_router)
 
 
 

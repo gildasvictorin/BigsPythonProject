@@ -68,5 +68,20 @@ async def update_user(user_id: int, payload: UserUpdate, session: AsyncSession =
         raise HTTPException(status_code=400, detail="Username or email already in user")
     return result
 
+#HOW TO DELETE USER
+
+@router.delete("/user_id", status_code=204)
+async def delete_user(user_id: int, session: AsyncSession = Depends(get_async_session)):
+    query = select(User).where(User.id == user_id)
+    query_result = await session.scalars(query)
+    result = query_result.first()
+    if not result:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    await session.delete(result)
+    await session.commit()
+    return None
+
+
 
 
