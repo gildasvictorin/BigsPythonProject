@@ -1,6 +1,7 @@
-from typing import List
+from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
+from src.events.schemas import EventResponse
 from src.users.models import User
 from src.users.schemas import UserResponse, UserCreate, UserUpdate
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,7 +19,7 @@ router = APIRouter(
 async def get_users(session: AsyncSession = Depends(get_async_session)):
     query = select(User)
     query_result = await session.scalars(query)
-    result = query_result.all()
+    result = query_result.unique().all()
     return result
 #after this import in main.py(from src.users.routers import router as users_router)
 # and app.include_router(users_router)
@@ -70,7 +71,7 @@ async def update_user(user_id: int, payload: UserUpdate, session: AsyncSession =
 
 #HOW TO DELETE USER
 
-@router.delete("/user_id", status_code=204)
+@router.delete("/{user_id}", status_code=204)
 async def delete_user(user_id: int, session: AsyncSession = Depends(get_async_session)):
     query = select(User).where(User.id == user_id)
     query_result = await session.scalars(query)
@@ -82,6 +83,15 @@ async def delete_user(user_id: int, session: AsyncSession = Depends(get_async_se
     await session.commit()
     return None
 
+#HOW TO SEE ALL EVENTS CREATED BY USER/USERS
+@router.get("/{user_id}/events", response_model=Optional[List[EventResponse]])
+async def get_users(user_id: int, session: AsyncSession = Depends(get_async_session)):
+    query = select(User).where(User.id == user_id)
+    query_result = await session.scalars(query)
+    result = query_result.first()
+    if not result:
+        raise HTTPException(status_code=404, detail="User not found")
+    return result.events
 
 
 
