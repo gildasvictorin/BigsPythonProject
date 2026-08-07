@@ -17,7 +17,7 @@ class User(Base):
     is_admin: Mapped[bool] = mapped_column(Boolean, deferred=False)
     created_id: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
-    events: Mapped[List["Event"]] = relationship(back_populates="user", cascade="all, delete-orphan")
+    events: Mapped[List["Event"]] = relationship(back_populates="user", cascade="all, delete-orphan", lazy="joined")
     reservations: Mapped[List["Reservation"]] = relationship(back_populates="user", cascade="all, delete-orphan")
     comments: Mapped[List["Comment"]] = relationship(back_populates="user", cascade="all, delete-orphan")
 
