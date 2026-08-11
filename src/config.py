@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     db_name: str
 
 
+
+
+
 settings = Settings()
 
 #dopo lo importo nel main.py così from src.config import settings
